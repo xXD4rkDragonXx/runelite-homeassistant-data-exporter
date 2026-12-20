@@ -222,4 +222,14 @@ public class HAExporterPanelTest
 		}
 		return components;
 	}
+
+	@Test
+	public void testNormalizeBaseUrlDefaultsToHttps()
+	{
+		assertEquals("https://ha.local:8123", HAExporterPanel.normalizeBaseUrl(" ha.local:8123/ "));
+		assertEquals("https://ha.example", HAExporterPanel.normalizeBaseUrl("https://ha.example//"));
+		// An explicit http:// is kept so the submit check can refuse it
+		assertEquals("http://ha.local:8123", HAExporterPanel.normalizeBaseUrl("http://ha.local:8123"));
+		assertEquals("", HAExporterPanel.normalizeBaseUrl("  "));
+	}
 }

@@ -537,8 +537,10 @@ public class HAExporterPanel extends PluginPanel
                 {
                     String name = nameField.getText().trim();
                     c.setFriendlyName(name.isEmpty() ? null : name);
-                    c.setEnabled(enabledCheckbox.isSelected());
-                    if (enabledCheckbox.isSelected())
+                    // An http:// connection can't be switched back on, it has to be paired again with https://
+                    boolean enable = enabledCheckbox.isSelected() && HomeAssistUtils.isHttpsUrl(c.getBaseUrl());
+                    c.setEnabled(enable);
+                    if (enable)
                     {
                         c.setDisabledReason(null);
                     }
@@ -784,6 +786,16 @@ public class HAExporterPanel extends PluginPanel
         submitButton.addActionListener(e ->
         {
             String baseUrl = normalizeBaseUrl(baseUrlField.getText().trim());
+            if (!HomeAssistUtils.isHttpsUrl(baseUrl))
+            {
+                JOptionPane.showMessageDialog(
+                        HAExporterPanel.this,
+                        HomeAssistUtils.HTTPS_REQUIRED_MESSAGE + ".\nThe URL must start with https://",
+                        "Failure",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
             StringBuilder code = new StringBuilder();
             for (JTextField field : fields)
@@ -884,9 +896,15 @@ public class HAExporterPanel extends PluginPanel
         return new ImageIcon(ImageUtil.loadImageResource(HAExporterPanel.class, "/icons/" + name + ".png"));
     }
 
-    private static String normalizeBaseUrl(String url)
+    // Adds https:// when no scheme was typed. An explicit http:// is kept, so the submit check can reject it
+    static String normalizeBaseUrl(String url)
     {
-        return url.trim().replaceAll("/+$", "");
+        String trimmed = url.trim().replaceAll("/+$", "");
+        if (!trimmed.isEmpty() && !trimmed.contains("://"))
+        {
+            trimmed = "https://" + trimmed;
+        }
+        return trimmed;
     }
 }
 
