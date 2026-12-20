@@ -759,7 +759,7 @@ public class HAExporterPanel extends PluginPanel
         urlLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         topPanel.add(urlLabel);
 
-        JLabel urlHelpLabel = new JLabel("Home Assistant or compatible, https:// only");
+        JLabel urlHelpLabel = new JLabel("Home Assistant or any compatible endpoint");
         urlHelpLabel.setFont(FontManager.getRunescapeSmallFont());
         urlHelpLabel.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
         urlHelpLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
