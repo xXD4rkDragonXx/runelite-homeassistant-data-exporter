@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 public class ConnectionBackoffTest
 {
-	private static final String KEY = "http://ha.local:8123\ntoken";
+	private static final String KEY = "https://ha.local:8123\ntoken";
 	private static final long SECOND = 1000L;
 	private static final long MINUTE = 60 * SECOND;
 
@@ -277,7 +277,7 @@ public class ConnectionBackoffTest
 	@Test
 	public void testClearAllResetsEveryConnection()
 	{
-		String other = "http://other.local:8123\ntoken";
+		String other = "https://other.local:8123\ntoken";
 		backoff.enqueue(KEY, "a");
 		backoff.recordFailure(KEY);
 		backoff.enqueue(other, "b");
@@ -296,7 +296,7 @@ public class ConnectionBackoffTest
 	@Test
 	public void testConnectionsAreIndependent()
 	{
-		String other = "http://other.local:8123\ntoken";
+		String other = "https://other.local:8123\ntoken";
 		backoff.recordFailure(KEY);
 		backoff.enqueue(KEY, "a");
 

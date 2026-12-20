@@ -58,6 +58,31 @@ public class HomeAssistUtilsDeliveryTest extends HomeAssistUtilsTestBase
 	   LOCATION TRAIL
 	   ============================ */
 
+	/* ============================
+	   HTTPS ONLY
+	   ============================ */
+
+	@Test
+	public void testHttpConnectionIsDisabledInsteadOfSentTo()
+	{
+		connection.baseUrl = "http://ha.local:8123";
+
+		homeAssistUtils.sendMessage(payload(T0, LEVEL_UP, T0 - TICK));
+
+		assertTrue(sentRequests.isEmpty());
+		assertFalse(connection.isEnabled());
+		assertEquals(HomeAssistUtils.INSECURE_URL_REASON, connection.getDisabledReason());
+	}
+
+	@Test
+	public void testHttpsConnectionIsSentTo()
+	{
+		homeAssistUtils.sendMessage(payload(T0, LEVEL_UP, T0 - TICK));
+
+		assertEquals(1, sentRequests.size());
+		assertTrue(sentRequests.get(0).isHttps());
+	}
+
 	@Test
 	public void testSnapshotWithTrailLinesUpBehindPayloadsStillWaiting()
 	{

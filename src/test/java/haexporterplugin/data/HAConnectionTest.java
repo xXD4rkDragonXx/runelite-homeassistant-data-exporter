@@ -10,7 +10,7 @@ public class HAConnectionTest
 	@Test
 	public void testTogglesAreOnUntilTurnedOff()
 	{
-		HAConnection conn = new HAConnection("http://ha.local:8123", "tok");
+		HAConnection conn = new HAConnection("https://ha.local:8123", "tok");
 		assertTrue(conn.isIncludeInventory());
 		assertTrue(conn.isIncludeEquipment());
 		assertTrue(conn.isIncludeActivePrayers());
@@ -33,9 +33,9 @@ public class HAConnectionTest
 	@Test
 	public void testStoredConnectionWithoutTogglesHasEverythingOn()
 	{
-		HAConnection conn = new Gson().fromJson("{\"baseUrl\":\"http://ha.local:8123\",\"token\":\"tok\"}", HAConnection.class);
+		HAConnection conn = new Gson().fromJson("{\"baseUrl\":\"https://ha.local:8123\",\"token\":\"tok\"}", HAConnection.class);
 
-		assertEquals("http://ha.local:8123", conn.getBaseUrl());
+		assertEquals("https://ha.local:8123", conn.getBaseUrl());
 		assertEquals("tok", conn.getToken());
 		assertTrue(conn.isEnabled());
 		assertTrue(conn.isIncludeInventory());
@@ -58,11 +58,11 @@ public class HAConnectionTest
 	@Test
 	public void testDisplayNameFallsBackToTheUrl()
 	{
-		HAConnection conn = new HAConnection("http://ha.local:8123", "tok");
-		assertEquals("http://ha.local:8123", conn.getDisplayName());
+		HAConnection conn = new HAConnection("https://ha.local:8123", "tok");
+		assertEquals("https://ha.local:8123", conn.getDisplayName());
 
 		conn.setFriendlyName("   ");
-		assertEquals("http://ha.local:8123", conn.getDisplayName());
+		assertEquals("https://ha.local:8123", conn.getDisplayName());
 
 		conn.setFriendlyName("Living Room HA");
 		assertEquals("Living Room HA", conn.getDisplayName());

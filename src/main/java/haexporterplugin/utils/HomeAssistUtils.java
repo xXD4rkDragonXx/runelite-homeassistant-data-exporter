@@ -33,6 +33,9 @@ public class HomeAssistUtils {
     private static final String APPLICATION_JSON = "application/json";
     private static final String VERSION_HEADER = "X-Osrs-Exporter-Version";
 
+    public static final String HTTPS_REQUIRED_MESSAGE = "Only https:// URLs are supported";
+    static final String INSECURE_URL_REASON = "Uses http://, only https:// is supported. Remove it and pair again with an https:// URL.";
+
     // Limits for text an endpoint sends back during pairing (shown in the panel / dialogs)
     private static final int MAX_PAIR_NAME_LENGTH = 64;
     private static final int MAX_PAIR_ERROR_LENGTH = 200;
@@ -70,6 +73,15 @@ public class HomeAssistUtils {
         sendPayload(jsonPayload);
     }
 
+    // Player data and tokens are only ever sent encrypted
+    public static boolean isHttpsUrl(@Nullable String url) {
+        if (url == null) {
+            return false;
+        }
+        HttpUrl parsed = HttpUrl.parse(url.trim());
+        return parsed != null && parsed.isHttps();
+    }
+
     public long getPausedUntil(HAConnection connection) {
         return backoff.getPausedUntil(connectionKey(connection));
     }
@@ -86,6 +98,13 @@ public class HomeAssistUtils {
             if (!connection.isEnabled()) {
                 log.debug("Skipping disabled connection: {}", connection.getDisplayName());
                 backoff.clear(key);
+                continue;
+            }
+
+            // Connections saved before https was required are switched off instead of sending in plain text
+            if (!isHttpsUrl(connection.getBaseUrl())) {
+                log.warn("Disabling {}: only https:// URLs are supported", connection.getDisplayName());
+                disableConnection(connection, INSECURE_URL_REASON);
                 continue;
             }
 
@@ -463,6 +482,11 @@ public class HomeAssistUtils {
     }
 
     public void getToken(String baseUrl, String code, TokenCallback callback) {
+        if (!isHttpsUrl(baseUrl)) {
+            callback.onFailure(new PairingException(HTTPS_REQUIRED_MESSAGE, HTTPS_REQUIRED_MESSAGE));
+            return;
+        }
+
         String apiUrl = baseUrl + "/api/osrs-data/pair";
 
         JsonObject jsonObject = new JsonObject();
