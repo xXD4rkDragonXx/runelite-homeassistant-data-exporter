@@ -37,7 +37,7 @@ abstract class HomeAssistUtilsTestBase
 
 	final Gson gson = new Gson();
 	final HAExporterConfig config = TestUtils.configWithEverythingOn();
-	final HAConnection connection = new HAConnection("http://ha.local:8123", "secret-token");
+	final HAConnection connection = new HAConnection("https://ha.local:8123", "secret-token");
 	HomeAssistUtils homeAssistUtils;
 
 	long now = T0;
