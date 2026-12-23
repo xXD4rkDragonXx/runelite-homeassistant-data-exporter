@@ -34,6 +34,21 @@ public class HomeAssistUtilsFilterTest extends HomeAssistUtilsTestBase
 		assertNoLocation(filter());
 	}
 
+	// Death and superior events hold coordinates; a slayer task's location is the name of an area
+	@Test
+	public void testLocationSwitchRemovesCoordinatesFromEvents()
+	{
+		String payload = "{\"player\":{},\"events\":["
+			+ "{\"type\":\"death\",\"data\":{\"valueLost\":5,\"location\":{\"x\":3100,\"y\":3700,\"plane\":0}}},"
+			+ "{\"type\":\"slayerTaskAssigned\",\"data\":{\"location\":\"Catacombs of Kourend\"}},"
+			+ "{\"type\":\"clientShutdown\",\"data\":\"Logout\"}]}";
+		assertEquals(payload, homeAssistUtils.applyConnectionFilters(payload, connection));
+
+		connection.setIncludeLocation(false);
+		assertEquals(payload.replace(",\"location\":{\"x\":3100,\"y\":3700,\"plane\":0}", ""),
+			homeAssistUtils.applyConnectionFilters(payload, connection));
+	}
+
 	@Test
 	public void testTrailKeptWhenOtherDataIsFiltered()
 	{

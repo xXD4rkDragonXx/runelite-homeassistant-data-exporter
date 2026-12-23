@@ -24,7 +24,7 @@ import static org.mockito.Mockito.*;
 
 public class TickUtilsTest
 {
-	private static final int SEND_RATE = 3;
+	private static final int SEND_RATE = TickUtils.MIN_SEND_RATE;
 
 	private final Gson gson = new Gson();
 	private final Client client = mock(Client.class);
@@ -101,6 +101,51 @@ public class TickUtilsTest
 	}
 
 	/* ============================
+	   SEND FREQUENCY
+	   ============================ */
+
+	@Test
+	public void testSavedRateBelowTheMinimumIsRaised()
+	{
+		when(config.sendRate()).thenReturn(1);
+
+		tick(TickUtils.MIN_SEND_RATE - 1);
+		verify(homeAssistUtils, never()).sendMessage(anyString());
+		tick(1);
+		verify(homeAssistUtils).sendMessage(anyString());
+	}
+
+	@Test
+	public void testChangesEveryTickShareMessages()
+	{
+		when(config.sendRate()).thenReturn(100);
+
+		for (int i = 0; i < 4 * TickUtils.MIN_CHANGE_TICKS; i++)
+		{
+			tickUtils.sendChange(); // health
+			tickUtils.sendChange(); // prayer
+			tick(1);
+		}
+		verify(homeAssistUtils, times(4)).sendMessage(anyString());
+
+		// Nothing is sent once the changes stop
+		tick(2 * TickUtils.MIN_CHANGE_TICKS);
+		verify(homeAssistUtils, times(4)).sendMessage(anyString());
+	}
+
+	@Test
+	public void testChangeAfterAQuietPeriodIsSentTheSameTick()
+	{
+		when(config.sendRate()).thenReturn(100);
+		tick(TickUtils.MIN_CHANGE_TICKS);
+
+		tickUtils.sendChange();
+		tick(1);
+
+		verify(homeAssistUtils).sendMessage(anyString());
+	}
+
+	/* ============================
 	   SPECIAL WORLDS
 	   ============================ */
 
@@ -173,7 +218,12 @@ public class TickUtilsTest
 
 	private void tickUntilPeriodicSend()
 	{
-		for (int i = 0; i < SEND_RATE; i++)
+		tick(SEND_RATE);
+	}
+
+	private void tick(int ticks)
+	{
+		for (int i = 0; i < ticks; i++)
 		{
 			tickUtils.onTick();
 			tickUtils.sendOnSendRate();

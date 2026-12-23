@@ -29,6 +29,10 @@ A [RuneLite](https://runelite.net/) plugin that exports real-time Old School Run
 
 All data is pushed over HTTP(s) as JSON to your Home Assistant instance, where a companion integration turns it into entities you can use in automations, dashboards, and more.
 
+### What leaves your client
+
+Data is only sent to the endpoints you pair yourself. Without a paired connection nothing is sent. A paired endpoint always receives your display name, salted account hash, account type, world, skills, hitpoints, prayer points and spellbook, and it sees your IP address. Everything else has a switch, in the plugin settings, and most also per connection in the side panel. Your location and other players' names are off until you turn them on in the plugin settings.
+
 ---
 
 ## 📋 Prerequisites
@@ -200,7 +204,7 @@ Every message sent to Home Assistant follows this structure:
 | `player` | Full snapshot of the player's current state |
 | `events` | Array of events that fired since the last message (may be empty) |
 | `state` | Current `GameState` (e.g. `LOGGED_IN`, `HOPPING`, `LOGIN_SCREEN`) |
-| `tickDelay` | Number of game ticks between periodic base messages |
+| `tickDelay` | Number of game ticks between periodic base messages (10 or more) |
 
 ### Events
 
@@ -248,7 +252,7 @@ Every event is sent exactly once. Events that trigger an immediate message go ou
   - a room change inside an instance such as a player-owned house, where the coordinates are those of the map area each room was copied from, so neighbouring rooms can be far apart;
   - a part of the trail that was never delivered (see the last point below).
 - A message holds at most 300 points; beyond that the oldest are dropped.
-- The trail follows the **Share location** switches. A connection that doesn't receive `location` doesn't receive the trail either.
+- The trail follows the **Share location** switches, which are off by default in the plugin settings. A connection that doesn't receive `location` doesn't receive the trail either.
 - A message with trail points that fails to deliver, or is built while the connection is paused, is kept and sent once the connection works again. That part of the trail is only lost for a connection when the outage outlasts the retry queue (10 minutes or 50 payloads), when the endpoint rejects the message with a `4xx` that isn't retried, or when the client is closed first.
 
 ### Status effects
@@ -289,7 +293,7 @@ Each effect:
 
 Freezes, vengeance and thralls are not in the list.
 
-With **Instant status updates** on, a message is sent right away when an effect starts, ends or gets a new end time, when the poison type changes, and when the wilderness level changes. Run energy, special attack and the next poison hit go with the regular update.
+With **Instant status updates** on, a message is sent right away (at most once every 5 ticks) when an effect starts, ends or gets a new end time, when the poison type changes, and when the wilderness level changes. Run energy, special attack and the next poison hit go with the regular update.
 
 ### Account identity & world types
 
@@ -324,16 +328,18 @@ Open **RuneLite Settings → HA Exporter** to find these options. Every event ty
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| **Update rate (ticks)** | `100` (~60 s) | How often a full state update is sent. Events are always sent right away |
-| **Instant health / prayer updates** | `on` | Send every HP / prayer change right away instead of waiting for the next update |
-| **Instant status updates** | `on` | Send an update right away when an effect starts, ends or is extended, when you get poisoned, venomed or cured, and when your wilderness level changes |
+| **Update rate (ticks)** | `100` (~60 s) | How often a full state update is sent, `10` (~6 s) at the lowest. Notable events such as drops and deaths are sent right away |
+| **Instant health / prayer updates** | `on` | Send HP / prayer changes right away instead of waiting for the next update, at most once every 5 ticks (3 s). Changes in between share one message |
+| **Instant status updates** | `on` | Send an update right away when an effect starts, ends or is extended, when you get poisoned, venomed or cured, and when your wilderness level changes. Shares the limit of once every 5 ticks |
 | **Special world data** | `off` | Send data while on special or event worlds (Leagues, Deadman, tournament, beta, quest speedrunning, PvP Arena). When off, nothing at all is sent from those worlds — not even a logout — so receivers keep the last state from a normal world |
 
 ### Data Sharing
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| **Share inventory / equipment / active prayers / location** | `on` | Include these in every update. Location also covers the location trail |
+| **Share inventory / equipment / active prayers** | `on` | Include these in every update |
+| **Share location** | `off` | Send your coordinates, the location trail, and the coordinates in `death` and `superiorSpawn` events |
+| **Share other players' names** | `off` | Send the name of a player who killed you or whom you got PK loot from. When off, `killerName` and the loot `source` are `"Another player"`, without a link |
 | **Share bank value** | `on` | Send `player.bank`, the GE value of your bank as last opened (only the total, not the items) |
 | **Share slayer task** | `on` | Send `player.slayer`: your task, how many are left, your slayer points and your task streaks |
 | **Share status effects** | `on` | Send `player.status`: run energy, special attack, poison or venom, and the active effects with their end times. `status.wilderness` also needs **Share location**, since the level tells roughly where you are |
@@ -499,7 +505,7 @@ This project is licensed under the **BSD 2-Clause License** — see [LICENSE](LI
 
 ## 🙏 Credits
 
-- **[pajlads / DinkPlugin](https://github.com/pajlads/DinkPlugin)** — large portions of the codebase are based on Dink.
+- **[pajlads / DinkPlugin](https://github.com/pajlads/DinkPlugin)** — large portions of the codebase are based on Dink, used under its [BSD 2-Clause License](licenses/DinkPlugin-LICENSE).
 - **[RuneLite](https://runelite.net/)** — the open-source OSRS client that makes this possible.
 - **[Home Assistant](https://www.home-assistant.io/)** — the home-automation platform on the receiving end.
 - **[OSRS-Data](https://github.com/RedFirebreak/ha-osrs-data)** — the companion Home Assistant integration

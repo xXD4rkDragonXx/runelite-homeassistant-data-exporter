@@ -310,6 +310,12 @@ public class HomeAssistUtils {
             }
         }
 
+        if (!locationEnabled && root.has("events")) {
+            for (JsonElement element : root.getAsJsonArray("events")) {
+                removeCoordinates(element.getAsJsonObject());
+            }
+        }
+
         if (!allEventsEnabled && root.has("events")) {
             JsonArray filtered = new JsonArray();
             for (JsonElement element : root.getAsJsonArray("events")) {
@@ -323,6 +329,17 @@ public class HomeAssistUtils {
         }
 
         return gson.toJson(root);
+    }
+
+    // Only coordinates: the location of a slayer task event is the name of the assigned area
+    private static void removeCoordinates(JsonObject event) {
+        JsonElement data = event.get("data");
+        if (data != null && data.isJsonObject()) {
+            JsonElement location = data.getAsJsonObject().get("location");
+            if (location != null && location.isJsonObject()) {
+                data.getAsJsonObject().remove("location");
+            }
+        }
     }
 
     private boolean shouldIncludeEvent(String type, HAConnection connection) {

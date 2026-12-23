@@ -206,9 +206,14 @@ public class LootNotifier extends BaseNotifier{
             totalStackValue += totalPrice;
         }
 
-        Evaluable sourceLink = type == LootRecordType.PLAYER
-                ? ReplacementUtils.ofLink(dropper, config.playerLookupService().getPlayerUrl(dropper))
-                : ReplacementUtils.ofWiki(dropper);
+        Evaluable sourceLink;
+        if (type != LootRecordType.PLAYER) {
+            sourceLink = ReplacementUtils.ofWiki(dropper);
+        } else if (config.includePlayerNames()) {
+            sourceLink = ReplacementUtils.ofLink(dropper, config.playerLookupService().getPlayerUrl(dropper));
+        } else {
+            sourceLink = ReplacementUtils.ofText(ANOTHER_PLAYER);
+        }
 
         if (sendMessage || onAllowList) {
             // Send regular loot notification (or allowlisted item)

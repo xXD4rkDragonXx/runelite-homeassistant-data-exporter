@@ -163,6 +163,9 @@ public class DeathNotifier extends BaseNotifier {
         Actor killer = identifyKiller();
         boolean npc = killer instanceof NPC;
         String killerName = killer != null ? StringUtils.defaultIfEmpty(killer.getName(), "?") : null;
+        if (killer instanceof Player && !config.includePlayerNames()) {
+            killerName = ANOTHER_PLAYER;
+        }
 
         List<ItemData> lostStacks = getStacks(lostItems, true);
         List<ItemData> keptStacks = getStacks(keptItems, false);
