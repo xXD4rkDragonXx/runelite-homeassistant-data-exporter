@@ -243,7 +243,7 @@ public interface HAExporterConfig extends Config
 			section = dataSection
 	)
 	default boolean includeLocation() {
-		return true;
+		return false;
 	}
 
 	@ConfigItem(

@@ -31,7 +31,7 @@ All data is pushed over HTTP(s) as JSON to your Home Assistant instance, where a
 
 ### What leaves your client
 
-Data is only sent to the endpoints you pair yourself. Without a paired connection nothing is sent. A paired endpoint always receives your display name, salted account hash, account type, world, skills, hitpoints, prayer points and spellbook, and it sees your IP address. Everything else has a switch, in the plugin settings, and most also per connection in the side panel. Other players' names are off until you turn them on.
+Data is only sent to the endpoints you pair yourself. Without a paired connection nothing is sent. A paired endpoint always receives your display name, salted account hash, account type, world, skills, hitpoints, prayer points and spellbook, and it sees your IP address. Everything else has a switch, in the plugin settings, and most also per connection in the side panel. Your location and other players' names are off until you turn them on in the plugin settings.
 
 ---
 
@@ -252,7 +252,7 @@ Every event is sent exactly once. Events that trigger an immediate message go ou
   - a room change inside an instance such as a player-owned house, where the coordinates are those of the map area each room was copied from, so neighbouring rooms can be far apart;
   - a part of the trail that was never delivered (see the last point below).
 - A message holds at most 300 points; beyond that the oldest are dropped.
-- The trail follows the **Share location** switches. A connection that doesn't receive `location` doesn't receive the trail either.
+- The trail follows the **Share location** switches, which are off by default in the plugin settings. A connection that doesn't receive `location` doesn't receive the trail either.
 - A message with trail points that fails to deliver, or is built while the connection is paused, is kept and sent once the connection works again. That part of the trail is only lost for a connection when the outage outlasts the retry queue (10 minutes or 50 payloads), when the endpoint rejects the message with a `4xx` that isn't retried, or when the client is closed first.
 
 ### Status effects
@@ -338,7 +338,7 @@ Open **RuneLite Settings → HA Exporter** to find these options. Every event ty
 | Option | Default | Description |
 |--------|---------|-------------|
 | **Share inventory / equipment / active prayers** | `on` | Include these in every update |
-| **Share location** | `on` | Send your coordinates, the location trail, and the coordinates in `death` and `superiorSpawn` events |
+| **Share location** | `off` | Send your coordinates, the location trail, and the coordinates in `death` and `superiorSpawn` events |
 | **Share other players' names** | `off` | Send the name of a player who killed you or whom you got PK loot from. When off, `killerName` and the loot `source` are `"Another player"`, without a link |
 | **Share bank value** | `on` | Send `player.bank`, the GE value of your bank as last opened (only the total, not the items) |
 | **Share slayer task** | `on` | Send `player.slayer`: your task, how many are left, your slayer points and your task streaks |
