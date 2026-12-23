@@ -5,8 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.client.audio.AudioPlayer;
 
 import javax.inject.Inject;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 
 @Slf4j
 public class EasterEggUtils {
@@ -14,25 +13,16 @@ public class EasterEggUtils {
     private AudioPlayer audioPlayer;
     private @Inject HAExporterConfig config;
 
-    public static ExecutorService executorService;
-
-    public void init(){
-        executorService = Executors.newSingleThreadExecutor();
-    }
-
-    public void shutDown() throws Exception
-    {
-        executorService.shutdown();
-    }
+    private @Inject ScheduledExecutorService executor;
 
     public void playKebab(){
         if (config.kebab())
-            executorService.submit(() -> playSound("kebab"));
+            executor.execute(() -> playSound("kebab"));
     }
 
     public void playGarbage(){
         if (config.garbage())
-            executorService.submit(() -> playSound("garbage"));
+            executor.execute(() -> playSound("garbage"));
     }
 
     private void playSound(String file)

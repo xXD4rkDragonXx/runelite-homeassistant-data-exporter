@@ -168,7 +168,7 @@ public class StatusEffectsNotifierTest
 		notifier.update(status(60, new Poison("poison", 5), null, List.of(stamina)));
 		notifier.update(status(60, new Poison("poison", 5), new Wilderness(12), List.of(stamina)));
 		notifier.update(status(60, new Poison("poison", 5), new Wilderness(12), List.of()));
-		verify(tickUtils, times(4)).sendNow();
+		verify(tickUtils, times(4)).sendChange();
 
 		TestUtils.assertJsonEquals("{'runEnergy':60,'running':true,'specialAttack':100,'poison':{'type':'poison','damage':5},'wilderness':{'level':12},'effects':[]}",
 			TestUtils.json(messageBuilder.build()).getAsJsonObject().getAsJsonObject("player").get("status").toString());

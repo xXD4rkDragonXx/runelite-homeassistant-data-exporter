@@ -87,8 +87,6 @@ public class HAExporterPlugin extends Plugin
 		panel.initialize();
 		lootNotifier.init();
 
-		easterEggUtils.init();
-
 		log.debug("HA Exporter Started");
 	}
 
@@ -100,7 +98,6 @@ public class HAExporterPlugin extends Plugin
 		// Stop resending queued payloads; the "Disabled" message above is still attempted once
 		homeAssistUtils.shutDown();
 		locationNotifier.reset();
-		easterEggUtils.shutDown();
 		clientToolbar.removeNavigation(navButton);
 	}
 
@@ -159,16 +156,20 @@ public class HAExporterPlugin extends Plugin
 
 		if (statChanged.getSkill() == Skill.HITPOINTS){
 			HealthData health = new HealthData(statChanged.getBoostedLevel(), client.getRealSkillLevel(Skill.HITPOINTS));
+			// Also fires for gained xp, which doesn't change the points
+			boolean changed = !health.equals(messageBuilder.getPlayer().getHealth());
 			messageBuilder.setData("health", health);
-			if (config.sendHealthInstantly()) {
-				tickUtils.sendNow();
+			if (changed && config.sendHealthInstantly()) {
+				tickUtils.sendChange();
 			}
 		}
 		if (statChanged.getSkill() == Skill.PRAYER){
 			PrayerData prayer = new PrayerData(statChanged.getBoostedLevel(), client.getRealSkillLevel(Skill.PRAYER));
+			// Also fires for gained xp, which doesn't change the points
+			boolean changed = !prayer.equals(messageBuilder.getPlayer().getPrayerPoints());
 			messageBuilder.setData("prayer", prayer);
-			if (config.sendPrayerInstantly()) {
-				tickUtils.sendNow();
+			if (changed && config.sendPrayerInstantly()) {
+				tickUtils.sendChange();
 			}
 		}
 	}
@@ -283,7 +284,7 @@ public class HAExporterPlugin extends Plugin
 
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event) {
-		messageBuilder.setTickDelay(config.sendRate());
+		messageBuilder.setTickDelay(tickUtils.getSendRate());
 		lootNotifier.onConfigChanged(event.getKey(), event.getNewValue());
 	}
 
@@ -311,7 +312,7 @@ public class HAExporterPlugin extends Plugin
 			messageBuilder.setData("health", health);
 			messageBuilder.setData("prayer", prayer);
 			bankNotifier.restore();
-			messageBuilder.setTickDelay(config.sendRate());
+			messageBuilder.setTickDelay(tickUtils.getSendRate());
 
 			tickUtils.sendNow();
 

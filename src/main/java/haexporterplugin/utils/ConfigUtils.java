@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,12 +20,10 @@ public class ConfigUtils {
 
     public List<HAConnection> getStoredConnections()
     {
-        Type listType = new TypeToken<List<HAConnection>>() {}.getType();
-
         try
         {
             List<HAConnection> connections =
-                    gson.fromJson(config.homeassistantConnections(), listType);
+                    gson.fromJson(config.homeassistantConnections(), new TypeToken<List<HAConnection>>() {}.getType());
 
             return connections != null ? connections : new ArrayList<>();
         }
@@ -37,13 +34,11 @@ public class ConfigUtils {
     }
 
     public void addStoredConnection(String baseUrl, String token, @Nullable String friendlyName){
-        Type listType = new TypeToken<List<HAConnection>>() {}.getType();
-
         List<HAConnection> connections;
 
         try
         {
-            connections = gson.fromJson(config.homeassistantConnections(), listType);
+            connections = gson.fromJson(config.homeassistantConnections(), new TypeToken<List<HAConnection>>() {}.getType());
             if (connections == null)
                 connections = new ArrayList<>();
         }

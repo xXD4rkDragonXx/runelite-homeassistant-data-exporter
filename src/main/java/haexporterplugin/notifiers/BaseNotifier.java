@@ -10,6 +10,9 @@ import javax.inject.Inject;
 @Slf4j
 public abstract class BaseNotifier {
 
+    // Sent instead of another player's name; longer than a real name can be
+    static final String ANOTHER_PLAYER = "Another player";
+
     @Inject
     protected Client client;
 

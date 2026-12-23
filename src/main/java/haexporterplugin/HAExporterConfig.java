@@ -3,6 +3,7 @@ package haexporterplugin;
 import haexporterplugin.enums.CombatTaskTier;
 import haexporterplugin.enums.DiaryTier;
 import haexporterplugin.enums.PlayerLookupService;
+import haexporterplugin.utils.TickUtils;
 import net.runelite.client.config.*;
 
 @ConfigGroup("HAExporter")
@@ -99,12 +100,12 @@ public interface HAExporterConfig extends Config
        ============================ */
 
 	@Range(
-			min = 1
+			min = TickUtils.MIN_SEND_RATE
 	)
 	@ConfigItem(
 			keyName = "sendRate",
 			name = "Update rate (ticks)",
-			description = "Game ticks between regular state updates (1 tick = 0.6s, so 100 is about a minute).<br/>" +
+			description = "Game ticks between regular state updates (1 tick = 0.6s, so 100 is about a minute, and 10 is the lowest).<br/>" +
 					"Events such as drops and deaths are always sent right away",
 			position = 101,
 			section = generalSection
@@ -114,7 +115,7 @@ public interface HAExporterConfig extends Config
 	@ConfigItem(
 			keyName = "sendHealthInstantly",
 			name = "Instant health updates",
-			description = "When on, every health change is sent right away.<br/>" +
+			description = "When on, health changes are sent right away, at most once every 5 ticks (3s).<br/>" +
 					"When off, health is only sent with the regular update",
 			position = 102,
 			section = generalSection
@@ -126,7 +127,7 @@ public interface HAExporterConfig extends Config
 	@ConfigItem(
 			keyName = "sendPrayerInstantly",
 			name = "Instant prayer updates",
-			description = "When on, every prayer point change is sent right away.<br/>" +
+			description = "When on, prayer point changes are sent right away, at most once every 5 ticks (3s).<br/>" +
 					"When off, prayer is only sent with the regular update",
 			position = 103,
 			section = generalSection
@@ -139,7 +140,7 @@ public interface HAExporterConfig extends Config
 			keyName = "sendStatusInstantly",
 			name = "Instant status updates",
 			description = "When on, an update is sent right away when an effect (such as a potion) starts, ends or is extended,<br/>" +
-					"when you get poisoned or venomed or are cured, and when your wilderness level changes.<br/>" +
+					"when you get poisoned or venomed or are cured, and when your wilderness level changes, at most once every 5 ticks (3s).<br/>" +
 					"Run energy and special attack are always sent with the regular update",
 			position = 104,
 			section = generalSection
@@ -237,12 +238,24 @@ public interface HAExporterConfig extends Config
 	@ConfigItem(
 			keyName = "includeLocation",
 			name = "Share location",
-			description = "Send your in-game coordinates and the trail of tiles you visited." + MASTER_SWITCH_NOTE,
+			description = "Send your in-game coordinates, the trail of tiles you visited, and where you died or a superior appeared." + MASTER_SWITCH_NOTE,
 			position = 207,
 			section = dataSection
 	)
 	default boolean includeLocation() {
 		return true;
+	}
+
+	@ConfigItem(
+			keyName = "includePlayerNames",
+			name = "Share other players' names",
+			description = "Send the name of a player who killed you, or whom you got PK loot from.<br/>" +
+					"When off, they are sent as 'Another player'",
+			position = 208,
+			section = dataSection
+	)
+	default boolean includePlayerNames() {
+		return false;
 	}
 
 	/* ============================
@@ -371,7 +384,7 @@ public interface HAExporterConfig extends Config
 	@ConfigItem(
 			keyName = "playerLookupService",
 			name = "Player lookup link",
-			description = "Which website player names in PK loot events link to",
+			description = "Which website player names in PK loot events link to.<br/>Only used when other players' names are shared",
 			position = 311,
 			section = lootSection
 	)

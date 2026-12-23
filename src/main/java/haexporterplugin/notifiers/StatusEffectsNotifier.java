@@ -228,7 +228,7 @@ public class StatusEffectsNotifier extends BaseNotifier {
         if (!before.getEffects().equals(current.getEffects())
                 || !before.getPoison().getType().equals(current.getPoison().getType())
                 || !Objects.equals(before.getWilderness(), current.getWilderness())) {
-            tickUtils.sendNow();
+            tickUtils.sendChange();
         }
     }
 

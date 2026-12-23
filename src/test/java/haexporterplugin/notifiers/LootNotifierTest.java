@@ -3,10 +3,13 @@ package haexporterplugin.notifiers;
 import com.google.inject.Injector;
 import haexporterplugin.HAExporterConfig;
 import haexporterplugin.TestUtils;
+import haexporterplugin.enums.PlayerLookupService;
 import haexporterplugin.utils.MessageBuilder;
 import net.runelite.api.Client;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.Player;
+import net.runelite.api.WorldView;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.events.PlayerLootReceived;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.ItemStack;
@@ -98,6 +101,29 @@ public class LootNotifierTest
 		assertTrue(eventTypes().isEmpty());
 		// Returns before the safe-area check even looks at the player
 		verify(client, never()).getLocalPlayer();
+	}
+
+	@Test
+	public void testVictimIsOnlyNamedWhenTurnedOn()
+	{
+		WorldView worldView = mock(WorldView.class);
+		Player self = mock(Player.class);
+		when(self.getWorldView()).thenReturn(worldView);
+		when(self.getWorldLocation()).thenReturn(new WorldPoint(3100, 3700, 0));
+		when(client.getLocalPlayer()).thenReturn(self);
+		when(config.playerLookupService()).thenReturn(PlayerLookupService.WISE_OLD_MAN);
+		Player victim = mock(Player.class);
+		when(victim.getName()).thenReturn("Victim");
+		PlayerLootReceived loot = new PlayerLootReceived(victim, List.of(new ItemStack(COIN_POUCH_ID, 1)));
+
+		lootNotifier.onPlayerLootReceived(loot);
+		assertEquals(List.of("loot"), eventTypes());
+		assertFalse(messageBuilder.build().contains("Victim"));
+		assertTrue(messageBuilder.build().contains(BaseNotifier.ANOTHER_PLAYER));
+
+		when(config.includePlayerNames()).thenReturn(true);
+		lootNotifier.onPlayerLootReceived(loot);
+		assertTrue(messageBuilder.build().contains("wiseoldman.net/players/Victim"));
 	}
 
 	private void pickpocket()
